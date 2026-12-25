@@ -8,7 +8,7 @@ import DxPopup from 'devextreme-vue/popup';
 import { markup } from '@/components/home/data';
 import { getFullDocument } from './helpers';
 
-import 'devextreme/dist/css/dx.material.blue.light.compact.css';
+import 'devextreme/dist/css/dx.fluent-next.blue.light.compact.css';
 
 const popupVisible = ref(false);
 const editorValue = ref(markup);

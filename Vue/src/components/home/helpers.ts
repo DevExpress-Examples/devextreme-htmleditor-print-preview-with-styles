@@ -32,7 +32,7 @@ export function collectDevExtremeStyles() {
     .join('')
 
   if (!linkTags && !styleTags) {
-    return `<link rel="stylesheet" href="https://cdn3.devexpress.com/jslib/latest/css/dx.light.css">`
+    return `<link rel="stylesheet" href="https://cdn3.devexpress.com/jslib/latest/css/dx.fluent-next.blue.light.css">`
   }
 
   return linkTags + styleTags
