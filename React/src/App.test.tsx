@@ -4,6 +4,17 @@ import {
 import App from './App.tsx';
 
 describe('App component', () => {
+  const previewUrl = 'blob:markup-preview';
+
+  beforeEach(() => {
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue(previewUrl);
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('should create the component', () => {
     render(<App />);
     expect(screen.getByText(/show markup/i)).toBeInTheDocument();
@@ -11,7 +22,7 @@ describe('App component', () => {
 
   it('should render the dx-html-editor', () => {
     render(<App />);
-    const editor = document.querySelector('.dx-htmleditor');
+    const editor = document.querySelector('.dx-htmleditor.dx-widget');
     expect(editor).toBeTruthy();
   });
 
@@ -27,5 +38,8 @@ describe('App component', () => {
 
     const iframe = document.querySelector('.dx-popup-content iframe');
     expect(iframe).toBeTruthy();
+    await waitFor(() => {
+      expect(iframe).toHaveAttribute('src', previewUrl);
+    });
   });
 });

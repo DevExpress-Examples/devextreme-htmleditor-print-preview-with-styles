@@ -10,7 +10,7 @@ import { Button } from 'devextreme-react/button';
 import PreviewIframe from './htmleditor-preview/PreviewIframe.tsx';
 import initialMarkup from './data';
 
-import 'devextreme/dist/css/dx.material.blue.light.compact.css';
+import 'devextreme/dist/css/dx.fluent-next.blue.light.compact.css';
 import './index.css';
 
 const headerValues: Array<number | boolean> = [false, 1, 2, 3, 4, 5];
