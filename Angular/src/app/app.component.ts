@@ -1,6 +1,9 @@
-import { Component, ViewChild, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { DxHtmlEditorComponent } from 'devextreme-angular';
+import { Component, inject, signal, viewChild, OnDestroy } from '@angular/core';
+import { DomSanitizer } from '@angular/platform-browser';
+import type { SafeResourceUrl } from '@angular/platform-browser';
+import {
+  DxButtonModule, DxHtmlEditorComponent, DxHtmlEditorModule, DxPopupModule,
+} from 'devextreme-angular';
 import { HtmlPreviewHelper } from './helpers/html-preview-helper';
 import { Service } from './app.service';
 
@@ -9,24 +12,21 @@ import { Service } from './app.service';
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
   providers: [Service],
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false
+  imports: [DxButtonModule, DxHtmlEditorModule, DxPopupModule],
 })
 export class AppComponent implements OnDestroy {
-  @ViewChild(DxHtmlEditorComponent, { static: false }) editor!: DxHtmlEditorComponent;
+  readonly editor = viewChild.required<DxHtmlEditorComponent>(DxHtmlEditorComponent);
 
-  popupVisible = false;
-  previewContent: SafeResourceUrl | null = null;
+  readonly popupVisible = signal(false);
+  readonly previewContent = signal<SafeResourceUrl | null>(null);
   markup: string;
   
   private currentPreviewUrl: string | null = null;
   previewButtonOptions: any;
+  private readonly sanitizer = inject(DomSanitizer);
 
-  constructor(
-    private dataService: Service,
-    private sanitizer: DomSanitizer
-  ) {
-    this.markup = this.dataService.getMarkup();
+  constructor() {
+    this.markup = inject(Service).getMarkup();
     this.previewButtonOptions = {
       text: 'Show markup',
       stylingMode: 'text',
@@ -37,18 +37,18 @@ export class AppComponent implements OnDestroy {
 
 
   showMarkupPreview = () => {
-    const rawHtml = this.editor.instance.getQuillInstance().root.innerHTML;
+    const rawHtml = this.editor().instance.getQuillInstance().root.innerHTML;
     
     const fullHtml = HtmlPreviewHelper.buildFullDocument({
       content: rawHtml,
       styles: HtmlPreviewHelper.getParentStyles(),
       bodyClass: document.body.className,
       containerClasses: document.querySelector('.dx-viewport')?.className || 'dx-viewport',
-      editorClasses: HtmlPreviewHelper.filterEditorClasses(this.editor.instance.element().classList)
+      editorClasses: HtmlPreviewHelper.filterEditorClasses(this.editor().instance.element().classList)
     });
 
     this.refreshPreviewBlob(fullHtml);
-    this.popupVisible = true;
+    this.popupVisible.set(true);
   };
 
   private refreshPreviewBlob(html: string): void {
@@ -56,7 +56,7 @@ export class AppComponent implements OnDestroy {
     
     const blob = new Blob([html], { type: 'text/html' });
     this.currentPreviewUrl = URL.createObjectURL(blob);
-    this.previewContent = this.sanitizer.bypassSecurityTrustResourceUrl(this.currentPreviewUrl);
+    this.previewContent.set(this.sanitizer.bypassSecurityTrustResourceUrl(this.currentPreviewUrl));
   }
 
   ngOnDestroy(): void {

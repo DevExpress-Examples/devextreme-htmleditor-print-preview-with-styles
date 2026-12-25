@@ -1,47 +1,48 @@
-import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, flush } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
 import { AppComponent } from './app.component';
-import { DxHtmlEditorModule, DxPopupModule } from 'devextreme-angular';
-import { Service } from './app.service';
 
 describe('AppComponent', () => {
-  let component: AppComponent;
   let fixture: ComponentFixture<AppComponent>;
+  let compiled: HTMLElement;
+
+  const getPreviewSource = (): string | null | undefined => document
+    .querySelector('.dx-popup-content .preview-iframe')?.getAttribute('src');
+
+  const showMarkup = async (): Promise<void> => {
+    compiled.querySelector<HTMLElement>('.show-markup-button')?.click();
+    await fixture.whenStable();
+  };
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      declarations: [AppComponent],
-      imports: [DxHtmlEditorModule, DxPopupModule], 
-      providers: [Service] 
-    }).compileComponents();
+    let previewCount = 0;
+    vi.spyOn(URL, 'createObjectURL').mockImplementation(() => `blob:preview-${++previewCount}`);
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
 
     fixture = TestBed.createComponent(AppComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+    compiled = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
   });
 
-  it('should create the component', () => {
-    expect(component).toBeTruthy();
-  }); 
+  afterEach(() => {
+    fixture.destroy();
+    vi.restoreAllMocks();
+  });
 
   it('should render the dx-html-editor', () => {
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.dx-htmleditor')).toBeTruthy();
+    expect(compiled.querySelector('.dx-htmleditor.dx-widget')).toBeTruthy();
   });
 
- it('should open the popup and render an iframe when preview button is clicked', fakeAsync(() => {
-  component.showMarkupPreview();
+  it('should open the popup with the preview when the toolbar button is clicked', async () => {
+    await showMarkup();
 
-  fixture.detectChanges();
+    await vi.waitFor(() => expect(getPreviewSource()).toBe('blob:preview-1'));
+  });
 
-  flush();
-  discardPeriodicTasks();
+  it('should refresh the preview on the next click', async () => {
+    await showMarkup();
+    await showMarkup();
 
-  fixture.detectChanges();
-
-  expect(component.popupVisible).toBe(true);
-
-  expect(document.querySelector('.dx-popup-content')).toBeTruthy();
-  const iframe = document.querySelector('.dx-popup-content iframe');
-  expect(iframe).toBeTruthy();
-}));
+    await vi.waitFor(() => expect(getPreviewSource()).toBe('blob:preview-2'));
+  });
 });

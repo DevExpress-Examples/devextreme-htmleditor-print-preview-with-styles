@@ -41,7 +41,7 @@
       [showCloseButton]="true"
     >
       <div *dxTemplate="let data of 'content'" class="preview-container">
-        <iframe class="preview-iframe" [src]="previewContent"> </iframe>
+        <iframe class="preview-iframe" [src]="previewContent()"> </iframe>
       </div>
     </dx-popup>
   </div>
