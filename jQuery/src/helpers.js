@@ -24,7 +24,7 @@ function createStyles() {
 
   const styles = dxLinks.length
   ? dxLinks.map(l => `<link rel="stylesheet" href="${l.href}">`).join('')
-  : `<link rel="stylesheet" href="https://cdn3.devexpress.com/jslib/latest/css/dx.light.css">`;
+  : `<link rel="stylesheet" href="https://cdn3.devexpress.com/jslib/latest/css/dx.fluent-next.blue.light.css">`;
 
   return styles;
 }
