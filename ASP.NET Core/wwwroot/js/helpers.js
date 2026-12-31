@@ -15,7 +15,7 @@ function getThemeClasses() {
 
     return viewport
         ? viewport.className
-        : 'dx-viewport dx-theme-generic dx-theme-generic-typography dx-color-scheme-light';
+        : 'dx-viewport dx-theme-fluent-next dx-theme-fluent-next-typography dx-color-scheme-blue-light';
 }
 
 function createStyles() {
